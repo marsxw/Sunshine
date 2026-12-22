@@ -899,7 +899,7 @@ namespace video {
         {"cbr_padding"s, false},
         {"preset"s, &config::video.nv_legacy.preset},
         {"tune"s, NV_ENC_TUNING_INFO_ULTRA_LOW_LATENCY},
-        {"rc"s, NV_ENC_PARAMS_RC_CBR},
+        {"rc"s, NV_ENC_PARAMS_RC_VBR},
         {"multipass"s, &config::video.nv_legacy.multipass},
         {"spatial-aq"s, &config::video.nv_legacy.spatial_aq},
         // FFmpeg's av1_nvenc ignores AVCodecContext::slices, so the client's slice count is mapped to tiles here
@@ -934,7 +934,7 @@ namespace video {
         {"cbr_padding"s, false},
         {"preset"s, &config::video.nv_legacy.preset},
         {"tune"s, NV_ENC_TUNING_INFO_ULTRA_LOW_LATENCY},
-        {"rc"s, NV_ENC_PARAMS_RC_CBR},
+        {"rc"s, NV_ENC_PARAMS_RC_VBR},
         {"multipass"s, &config::video.nv_legacy.multipass},
         {"spatial-aq"s, &config::video.nv_legacy.spatial_aq},
       },
@@ -963,7 +963,7 @@ namespace video {
         {"cbr_padding"s, false},
         {"preset"s, &config::video.nv_legacy.preset},
         {"tune"s, NV_ENC_TUNING_INFO_ULTRA_LOW_LATENCY},
-        {"rc"s, NV_ENC_PARAMS_RC_CBR},
+        {"rc"s, NV_ENC_PARAMS_RC_VBR},
         {"coder"s, &config::video.nv_legacy.h264_coder},
         {"multipass"s, &config::video.nv_legacy.multipass},
         {"spatial-aq"s, &config::video.nv_legacy.spatial_aq},
@@ -981,7 +981,7 @@ namespace video {
     },
     {},  // MPEG-2
     {},  // H.263+
-    PARALLEL_ENCODING | YUV444_SUPPORT
+    PARALLEL_ENCODING | YUV444_SUPPORT | CBR_WITH_VBR
   };
 #endif
 
