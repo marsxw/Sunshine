@@ -1,0 +1,46 @@
+name: Build Ubuntu 22.04 (NVENC VBR)
+
+on:
+  push:
+    branches:
+      - nvenc-vbr
+  workflow_dispatch:
+
+jobs:
+  build-ubuntu-2204:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost
+          df -h
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build Ubuntu 22.04 sunshine binary (NVENC VBR)
+        run: |
+          docker run --rm             -v "${GITHUB_WORKSPACE}:/build/sunshine"             -w /build/sunshine             -e DEBIAN_FRONTEND=noninteractive             -e BRANCH=nvenc-vbr             -e COMMIT="${GITHUB_SHA}"             ubuntu:22.04 bash -euxo pipefail -c '
+              apt-get update
+              apt-get install -y --no-install-recommends ca-certificates curl git sudo
+              git config --global --add safe.directory /build/sunshine
+              chmod +x ./scripts/linux_build.sh
+              ./scripts/linux_build.sh --step=deps --ubuntu-test-repo --sudo-off
+              ./scripts/linux_build.sh                 --step=cmake                 --publisher-name="marsxw"                 --publisher-website="https://github.com/marsxw/Sunshine"                 --publisher-issue-url="https://github.com/marsxw/Sunshine/issues"                 --sudo-off
+              ninja -C build -j"$(nproc)" sunshine
+            '
+
+      - name: Collect artifact
+        run: |
+          mkdir -p dist
+          cp build/sunshine dist/sunshine-nvenc-vbr
+          ls -lh dist/
+
+      - name: Upload Ubuntu 22.04 binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: sunshine-ubuntu-22.04-nvenc-vbr
+          path: dist/
+          retention-days: 30
