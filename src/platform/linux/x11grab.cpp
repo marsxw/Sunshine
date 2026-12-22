@@ -6,6 +6,8 @@
 #include <bit>
 #include <cerrno>
 #include <cstdint>
+#include <cstring>
+#include <vector>
 #include <fstream>
 #include <ranges>
 #include <thread>
@@ -505,6 +507,7 @@ namespace platf {
     x11::xdisplay_t xdisplay {x11::OpenDisplay(nullptr)};  ///< X11 display connection opened for capture.
     Window xwindow {};  ///< Root window being captured.
     XWindowAttributes xattr {};  ///< Cached X11 window attributes used to detect size changes.
+    std::vector<std::uint8_t> prev_frame;
 
     mem_type_e mem_type;  ///< Mem type.
 
@@ -656,6 +659,15 @@ namespace platf {
         blend_cursor(xdisplay.get(), *img, offset_x, offset_y);
       }
 
+      if (timeout.count() > 0 && img->data && img->row_pitch > 0 && img->height > 0) {
+        const auto bytes = static_cast<std::size_t>(img->row_pitch) * static_cast<std::size_t>(img->height);
+        if (prev_frame.size() == bytes && std::memcmp(prev_frame.data(), img->data, bytes) == 0) {
+          img_out.reset();
+          return capture_e::timeout;
+        }
+        prev_frame.assign(img->data, img->data + bytes);
+      }
+
       return capture_e::ok;
     }
 
@@ -796,6 +808,15 @@ namespace platf {
 
         if (cursor) {
           blend_cursor(shm_xdisplay.get(), *img_out, offset_x, offset_y);
+        }
+
+        if (timeout.count() > 0) {
+          const auto bytes = static_cast<std::size_t>(frame_size());
+          if (prev_frame.size() == bytes && std::memcmp(prev_frame.data(), img_out->data, bytes) == 0) {
+            img_out.reset();
+            return capture_e::timeout;
+          }
+          prev_frame.assign(img_out->data, img_out->data + bytes);
         }
 
         return capture_e::ok;
